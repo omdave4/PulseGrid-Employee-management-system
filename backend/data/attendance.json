@@ -1,0 +1,11 @@
+[
+  {
+    "id": 201,
+    "employeeId": 1,
+    "date": "2026-11-26",
+    "recordType": "Attendance",
+    "status": "Present",
+    "leaveType": "",
+    "note": "On-time check-in"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": 101,
+    "title": "Company Portal UI Polish",
+    "description": "Finalize dashboard layout and responsive cards",
+    "assignedTo": 1,
+    "project": "Internal Ops",
+    "priority": "High",
+    "status": "In Progress",
+    "dueDate": "2026-12-05"
+  }
+]
