@@ -13,8 +13,16 @@ const TASKS_FILE = path.join(DATA_DIR, 'tasks.json');
 const ATTENDANCE_FILE = path.join(DATA_DIR, 'attendance.json');
 const OTPS_FILE = path.join(DATA_DIR, 'otps.json');
 const ACTIVITY_FILE = path.join(DATA_DIR, 'activity.json');
+const corsOptions = {
+  origin: [
+    "https://pulse-grid-employee-management-syst.vercel.app",
+    "http://localhost:5173"
+  ],
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true
+};
 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 function ensureDataDir() {

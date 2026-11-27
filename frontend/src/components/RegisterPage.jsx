@@ -53,7 +53,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch('http://localhost:5000/api/auth/register/send-otp', {
+      const res = await fetch('https://pulsegrid-employee-management-system.onrender.com/api/auth/register/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -89,7 +89,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch('http://localhost:5000/api/auth/register/verify-otp', {
+      const res = await fetch('https://pulsegrid-employee-management-system.onrender.com/api/auth/register/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), otp: otp.trim() }),

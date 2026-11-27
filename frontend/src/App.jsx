@@ -14,7 +14,7 @@ import AttendancePanel from './components/AttendancePanel';
 import PayrollPerformancePanel from './components/PayrollPerformancePanel';
 import { THEMES, getTheme } from './theme';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://pulsegrid-employee-management-system.onrender.com/api';
 
 function App() {
   const [themeId, setThemeId] = useState(
