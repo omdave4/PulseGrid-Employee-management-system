@@ -14,7 +14,7 @@ import AttendancePanel from './components/AttendancePanel';
 import PayrollPerformancePanel from './components/PayrollPerformancePanel';
 import { THEMES, getTheme } from './theme';
 
-const API_URL = 'https://pulsegrid-employee-management-system.onrender.com/api';
+const API_URL = `http://${window.location.hostname}:5000/api`;
 
 function App() {
   const [themeId, setThemeId] = useState(
@@ -32,6 +32,7 @@ function App() {
     }
   });
   const [authView, setAuthView] = useState('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [activeTab, setActiveTab] = useState('overview');
   const [employees, setEmployees] = useState([]);
@@ -61,6 +62,11 @@ function App() {
     setThemeId(nextId);
     localStorage.setItem('pulsegrid_theme', nextId);
     showToast(`Theme changed to ${getTheme(nextId).name}`);
+  };
+
+  const handleSelectTab = (tabId) => {
+    setActiveTab(tabId);
+    setMobileMenuOpen(false);
   };
 
   const loadInitialData = async () => {
@@ -104,6 +110,7 @@ function App() {
     setCurrentUser(null);
     localStorage.removeItem('pulsegrid_user');
     localStorage.removeItem('workpulse_user');
+    setMobileMenuOpen(false);
     setAuthView('home');
     showToast('Logged out successfully');
   };
@@ -352,6 +359,7 @@ function App() {
     if (authView === 'login') {
       return (
         <LoginPage
+          theme={theme}
           onLoginSuccess={handleAuthSuccess}
           onGoRegister={() => setAuthView('register')}
           onGoHome={() => setAuthView('home')}
@@ -361,6 +369,7 @@ function App() {
     if (authView === 'register') {
       return (
         <RegisterPage
+          theme={theme}
           onRegisterSuccess={handleAuthSuccess}
           onGoLogin={() => setAuthView('login')}
           onGoHome={() => setAuthView('home')}
@@ -391,10 +400,8 @@ function App() {
 
   return (
     <div
+      className="pg-shell"
       style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexWrap: 'wrap',
         backgroundColor: theme.bgMain,
         color: theme.textPrimary,
       }}
@@ -408,15 +415,18 @@ function App() {
             transition={{ duration: 0.25 }}
             style={{
               position: 'fixed',
-              top: '20px',
-              right: '20px',
+              top: '16px',
+              right: '16px',
+              left: 'auto',
+              maxWidth: 'calc(100vw - 32px)',
               zIndex: 70,
-              padding: '12px 18px',
+              padding: '11px 16px',
               borderRadius: '10px',
               backgroundColor: toast.type === 'error' ? '#991b1b' : '#065f46',
               border: `1px solid ${toast.type === 'error' ? '#ef4444' : '#10b981'}`,
               color: '#ffffff',
               fontWeight: 600,
+              fontSize: '0.88rem',
               boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)',
             }}
           >
@@ -425,17 +435,16 @@ function App() {
         )}
       </AnimatePresence>
 
-      {/* Left Sidebar */}
+      <div
+        className={`pg-backdrop ${mobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+
       <aside
+        className={`pg-sidebar ${mobileMenuOpen ? 'open' : ''}`}
         style={{
-          flex: '0 0 250px',
           backgroundColor: theme.bgSidebar,
           borderRight: `1px solid ${theme.borderSubtle}`,
-          padding: '22px 14px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          gap: '24px',
         }}
       >
         <div>
@@ -443,35 +452,57 @@ function App() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              justifyContent: 'space-between',
+              gap: '8px',
               padding: '0 6px 18px',
               borderBottom: `1px solid ${theme.borderSubtle}`,
             }}
           >
-            <BrandLogo size={36} />
-            <div>
-              <div
-                style={{
-                  fontSize: '0.68rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  color: theme.accent,
-                  fontWeight: 700,
-                }}
-              >
-                Enterprise Console
-              </div>
-              <div
-                style={{
-                  fontSize: '1.1rem',
-                  fontWeight: 700,
-                  color: theme.textPrimary,
-                  lineHeight: 1.2,
-                }}
-              >
-                PulseGrid
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <BrandLogo size={36} />
+              <div>
+                <div
+                  style={{
+                    fontSize: '0.68rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    color: theme.accent,
+                    fontWeight: 700,
+                  }}
+                >
+                  Enterprise Console
+                </div>
+                <div
+                  style={{
+                    fontSize: '1.1rem',
+                    fontWeight: 700,
+                    color: theme.textPrimary,
+                    lineHeight: 1.2,
+                  }}
+                >
+                  PulseGrid
+                </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              className="pg-sidebar-close-btn"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close menu"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                border: `1px solid ${theme.border}`,
+                backgroundColor: theme.bgElevated,
+                color: theme.textPrimary,
+                fontSize: '1rem',
+                cursor: 'pointer',
+              }}
+            >
+              ✕
+            </button>
           </div>
 
           <div
@@ -485,7 +516,6 @@ function App() {
             <strong style={{ color: theme.textSecondary }}>{currentUser.name}</strong>
           </div>
 
-          {/* Sidebar Theme Switcher */}
           <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', padding: '6px' }}>
             {Object.values(THEMES).map((t) => {
               const active = themeId === t.id;
@@ -520,13 +550,13 @@ function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => handleSelectTab(item.id)}
                   style={{
                     width: '100%',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '10px 12px',
+                    padding: '11px 12px',
                     borderRadius: '10px',
                     border: isActive
                       ? `1px solid ${theme.accentBg}`
@@ -534,7 +564,7 @@ function App() {
                     backgroundColor: isActive ? theme.accentSoft : 'transparent',
                     color: isActive ? theme.accent : theme.textSecondary,
                     fontWeight: isActive ? 600 : 500,
-                    fontSize: '0.9rem',
+                    fontSize: '0.92rem',
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
@@ -598,13 +628,13 @@ function App() {
             onClick={handleLogout}
             style={{
               width: '100%',
-              padding: '9px 12px',
+              padding: '10px 12px',
               borderRadius: '8px',
               border: '1px solid #fca5a5',
               backgroundColor: theme.isLight ? '#fef2f2' : 'rgba(127, 29, 29, 0.25)',
               color: theme.isLight ? '#b91c1c' : '#fca5a5',
               fontWeight: 600,
-              fontSize: '0.84rem',
+              fontSize: '0.86rem',
               cursor: 'pointer',
             }}
           >
@@ -613,8 +643,7 @@ function App() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main style={{ flex: '1 1 600px', padding: '24px 26px', maxWidth: '100%' }}>
+      <main className="pg-main">
         <header
           style={{
             display: 'flex',
@@ -622,32 +651,54 @@ function App() {
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '12px',
-            paddingBottom: '18px',
-            marginBottom: '22px',
+            paddingBottom: '16px',
+            marginBottom: '20px',
             borderBottom: `1px solid ${theme.borderSubtle}`,
           }}
         >
-          <div>
-            <h1 style={{ margin: 0, fontSize: '1.45rem', color: theme.textPrimary }}>
-              {activeNav.label}
-            </h1>
-            <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: theme.textMuted }}>
-              {currentUser.role} • {currentUser.department}
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button
+              type="button"
+              className="pg-mobile-menu-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '9px',
+                border: `1px solid ${theme.border}`,
+                backgroundColor: theme.bgCard,
+                color: theme.textPrimary,
+                fontSize: '1.2rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              ☰
+            </button>
+
+            <div>
+              <h1 style={{ margin: 0, fontSize: '1.35rem', color: theme.textPrimary }}>
+                {activeNav.label}
+              </h1>
+              <p style={{ margin: '3px 0 0', fontSize: '0.82rem', color: theme.textMuted }}>
+                {currentUser.role} • {currentUser.department}
+              </p>
+            </div>
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             <button
               type="button"
-              onClick={() => setActiveTab('work')}
+              onClick={() => handleSelectTab('work')}
               style={{
-                padding: '9px 15px',
+                padding: '9px 14px',
                 borderRadius: '9px',
                 border: 'none',
                 backgroundColor: theme.accentBg,
                 color: '#ffffff',
                 fontWeight: 600,
-                fontSize: '0.86rem',
+                fontSize: '0.85rem',
                 cursor: 'pointer',
               }}
             >
@@ -663,7 +714,7 @@ function App() {
             employees={employees}
             tasks={tasks}
             attendance={attendance}
-            onNavigateTab={setActiveTab}
+            onNavigateTab={handleSelectTab}
             onExportCsv={handleExportCsv}
           />
         ) : activeTab === 'employees' ? (
@@ -678,7 +729,7 @@ function App() {
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: '10px',
+                gap: '8px',
                 marginBottom: '14px',
                 alignItems: 'center',
               }}
@@ -693,14 +744,14 @@ function App() {
                     type="button"
                     onClick={() => setSelectedDept(dept)}
                     style={{
-                      padding: '5px 12px',
+                      padding: '6px 12px',
                       borderRadius: '999px',
                       border: active
                         ? `1px solid ${theme.accent}`
                         : `1px solid ${theme.border}`,
                       backgroundColor: active ? theme.accentBg : theme.bgElevated,
                       color: active ? '#ffffff' : theme.textSecondary,
-                      fontSize: '0.85rem',
+                      fontSize: '0.84rem',
                       cursor: 'pointer',
                     }}
                   >
@@ -714,7 +765,7 @@ function App() {
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: '12px',
+                gap: '10px',
                 marginBottom: '18px',
               }}
             >
@@ -724,8 +775,7 @@ function App() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 style={{
-                  flex: '1 1 240px',
-                  maxWidth: '360px',
+                  flex: '1 1 220px',
                   padding: '10px 12px',
                   borderRadius: '8px',
                   border: `1px solid ${theme.border}`,
@@ -738,6 +788,7 @@ function App() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 style={{
+                  flex: '1 1 160px',
                   padding: '10px 12px',
                   borderRadius: '8px',
                   border: `1px solid ${theme.border}`,
@@ -771,7 +822,7 @@ function App() {
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: '12px',
+                gap: '10px',
                 marginBottom: '16px',
               }}
             >
@@ -779,6 +830,7 @@ function App() {
                 value={taskEmployeeFilter}
                 onChange={(e) => setTaskEmployeeFilter(e.target.value)}
                 style={{
+                  flex: '1 1 160px',
                   padding: '9px 12px',
                   borderRadius: '8px',
                   border: `1px solid ${theme.border}`,
@@ -798,6 +850,7 @@ function App() {
                 value={taskStatusFilter}
                 onChange={(e) => setTaskStatusFilter(e.target.value)}
                 style={{
+                  flex: '1 1 160px',
                   padding: '9px 12px',
                   borderRadius: '8px',
                   border: `1px solid ${theme.border}`,
@@ -840,7 +893,7 @@ function App() {
           employee={selectedEmployee}
           onClose={() => setSelectedEmployee(null)}
           onEdit={(emp) => {
-            setActiveTab('employees');
+            handleSelectTab('employees');
             setEditingEmployee(emp);
           }}
         />

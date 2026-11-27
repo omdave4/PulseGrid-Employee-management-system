@@ -5,9 +5,8 @@
 body {
   margin: 0;
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background-color: #090d16;
-  color: #f8fafc;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 input,
@@ -17,20 +16,105 @@ textarea {
   font-family: inherit;
 }
 
+/* Mobile Layout & Responsive Helpers */
+.pg-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: row;
+}
+
+.pg-sidebar {
+  width: 255px;
+  flex-shrink: 0;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  transition: transform 0.25s ease;
+}
+
+.pg-main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 26px;
+}
+
+.pg-mobile-menu-btn {
+  display: none;
+}
+
+.pg-sidebar-close-btn {
+  display: none;
+}
+
+.pg-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .pg-shell {
+    flex-direction: column;
+  }
+
+  .pg-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 270px;
+    max-width: 82vw;
+    z-index: 60;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .pg-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .pg-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.55);
+    z-index: 55;
+  }
+
+  .pg-mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pg-sidebar-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pg-main {
+    padding: 16px 14px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: rgba(100, 116, 139, 0.45);
   border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #475569;
 }

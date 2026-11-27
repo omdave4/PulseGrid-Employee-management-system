@@ -40,7 +40,6 @@ function DashboardOverview({
   const completionPct =
     tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
 
-  // Department breakdown
   const deptMap = {};
   for (const emp of employees) {
     const dept = emp.department || 'General';
@@ -87,12 +86,12 @@ function DashboardOverview({
   ];
 
   return (
-    <div style={{ display: 'grid', gap: '20px' }}>
+    <div style={{ display: 'grid', gap: '18px' }}>
       {/* Top KPI Grid */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
           gap: '14px',
         }}
       >
@@ -118,7 +117,7 @@ function DashboardOverview({
             </div>
             <div
               style={{
-                fontSize: '1.65rem',
+                fontSize: '1.6rem',
                 fontWeight: 700,
                 color: card.accent,
                 marginBottom: '6px',
@@ -135,7 +134,7 @@ function DashboardOverview({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
           gap: '16px',
         }}
       >
@@ -153,6 +152,8 @@ function DashboardOverview({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '8px',
               marginBottom: '14px',
             }}
           >
@@ -221,6 +222,8 @@ function DashboardOverview({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '8px',
               marginBottom: '14px',
             }}
           >

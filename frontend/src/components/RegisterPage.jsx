@@ -1,5 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import BrandLogo from './BrandLogo';
+
+const API_BASE = `http://${window.location.hostname}:5000/api`;
 
 function getPasswordStrength(pw) {
   let score = 0;
@@ -8,13 +11,13 @@ function getPasswordStrength(pw) {
   if (/[A-Z]/.test(pw) || /[0-9]/.test(pw)) score += 1;
   if (/[^A-Za-z0-9]/.test(pw)) score += 1;
 
-  if (!pw) return { label: '', pct: 0, color: '#334155' };
+  if (!pw) return { label: '', pct: 0, color: '#64748b' };
   if (score <= 1) return { label: 'Weak', pct: 33, color: '#ef4444' };
   if (score <= 2) return { label: 'Medium', pct: 66, color: '#f59e0b' };
-  return { label: 'Strong', pct: 100, color: '#22c55e' };
+  return { label: 'Strong', pct: 100, color: '#10b981' };
 }
 
-function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
+function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome, theme }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,6 +38,21 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
 
   const strength = useMemo(() => getPasswordStrength(password), [password]);
 
+  const ui = theme || {
+    bgMain: '#f4f6fb',
+    bgCard: '#ffffff',
+    bgElevated: '#eef2f8',
+    bgInput: '#f8fafc',
+    border: '#dce3ef',
+    textPrimary: '#0f172a',
+    textSecondary: '#334155',
+    textMuted: '#64748b',
+    accent: '#2563eb',
+    accentBg: '#2563eb',
+    accentSoft: 'rgba(37, 99, 235, 0.10)',
+    successBg: '#059669',
+  };
+
   useEffect(() => {
     if (!expiresAt) return;
     const tick = () => {
@@ -53,7 +71,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch('https://pulsegrid-employee-management-system.onrender.com/api/auth/register/send-otp', {
+      const res = await fetch(`${API_BASE}/auth/register/send-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -77,7 +95,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
       setInfoMsg(`Verification OTP ${email.trim()} par moklyo chhe.`);
     } catch (err) {
       console.error('Register send OTP error:', err);
-      setError('Server sathe connect thai shakayu nathi');
+      setError(`Backend (${API_BASE}) sathe connect thai shakayu nathi`);
     } finally {
       setSubmitting(false);
     }
@@ -89,7 +107,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch('https://pulsegrid-employee-management-system.onrender.com/api/auth/register/verify-otp', {
+      const res = await fetch(`${API_BASE}/auth/register/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), otp: otp.trim() }),
@@ -102,7 +120,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
       onRegisterSuccess(data.employee);
     } catch (err) {
       console.error('Register verify OTP error:', err);
-      setError('Server sathe connect thai shakayu nathi');
+      setError(`Backend (${API_BASE}) sathe connect thai shakayu nathi`);
     } finally {
       setSubmitting(false);
     }
@@ -112,12 +130,12 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#090d16',
-        color: '#f8fafc',
+        backgroundColor: ui.bgMain,
+        color: ui.textPrimary,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '24px',
+        padding: '16px',
       }}
     >
       <motion.div
@@ -126,32 +144,48 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
         style={{
           width: '100%',
           maxWidth: '460px',
-          backgroundColor: '#111827',
-          border: '1px solid #1f2937',
-          borderRadius: '14px',
-          padding: '28px',
+          backgroundColor: ui.bgCard,
+          border: `1px solid ${ui.border}`,
+          borderRadius: '16px',
+          padding: '22px',
+          boxShadow: '0 10px 25px rgba(15, 23, 42, 0.08)',
         }}
       >
-        <div style={{ marginBottom: '18px' }}>
-          <button
-            type="button"
-            onClick={onGoHome}
+        <div style={{ marginBottom: '16px' }}>
+          <div
             style={{
-              background: 'none',
-              border: 'none',
-              color: '#38bdf8',
-              cursor: 'pointer',
-              padding: 0,
-              fontSize: '0.85rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
               marginBottom: '10px',
             }}
           >
-            ← Back to Home
-          </button>
-          <h1 style={{ margin: '0 0 6px', fontSize: '1.5rem' }}>
+            <button
+              type="button"
+              onClick={onGoHome}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: ui.accent,
+                cursor: 'pointer',
+                padding: 0,
+                fontSize: '0.85rem',
+                fontWeight: 600,
+              }}
+            >
+              ← Back to Home
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <BrandLogo size={24} />
+              <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>PulseGrid</span>
+            </div>
+          </div>
+
+          <h1 style={{ margin: '0 0 4px', fontSize: '1.4rem' }}>
             {step === 'form' ? 'Employee Registration' : 'Verify Registration OTP'}
           </h1>
-          <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.86rem' }}>
+          <p style={{ margin: 0, color: ui.textMuted, fontSize: '0.84rem' }}>
             {step === 'form'
               ? 'Form bharso etle email verification mate OTP aavshe.'
               : `${email} par moklel 6-digit OTP verify karo.`}
@@ -161,13 +195,13 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
         {error && (
           <div
             style={{
-              backgroundColor: '#7f1d1d',
+              backgroundColor: '#fef2f2',
               border: '1px solid #ef4444',
-              color: '#fecaca',
+              color: '#b91c1c',
               padding: '10px 12px',
               borderRadius: '8px',
-              fontSize: '0.85rem',
-              marginBottom: '14px',
+              fontSize: '0.84rem',
+              marginBottom: '12px',
             }}
           >
             {error}
@@ -177,18 +211,18 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
         {infoMsg && (
           <div
             style={{
-              backgroundColor: 'rgba(2, 132, 199, 0.16)',
-              border: '1px solid #0284c7',
-              color: '#bae6fd',
+              backgroundColor: ui.accentSoft,
+              border: `1px solid ${ui.accent}`,
+              color: ui.textPrimary,
               padding: '10px 12px',
               borderRadius: '8px',
               fontSize: '0.84rem',
-              marginBottom: '14px',
+              marginBottom: '12px',
             }}
           >
             {infoMsg}
             {previewOtp && (
-              <div style={{ marginTop: '6px', color: '#4ade80', fontWeight: 700 }}>
+              <div style={{ marginTop: '6px', color: ui.successBg, fontWeight: 700 }}>
                 Demo OTP Code: {previewOtp}
               </div>
             )}
@@ -196,7 +230,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
         )}
 
         {step === 'form' ? (
-          <form onSubmit={handleSendOtp} style={{ display: 'grid', gap: '12px' }}>
+          <form onSubmit={handleSendOtp} style={{ display: 'grid', gap: '11px' }}>
             <input
               type="text"
               placeholder="Full Name"
@@ -204,11 +238,12 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               onChange={(e) => setName(e.target.value)}
               required
               style={{
+                width: '100%',
                 padding: '11px 12px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                backgroundColor: '#0f172a',
-                color: '#f8fafc',
+                border: `1px solid ${ui.border}`,
+                backgroundColor: ui.bgInput,
+                color: ui.textPrimary,
               }}
             />
 
@@ -219,11 +254,12 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               onChange={(e) => setEmail(e.target.value)}
               required
               style={{
+                width: '100%',
                 padding: '11px 12px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                backgroundColor: '#0f172a',
-                color: '#f8fafc',
+                border: `1px solid ${ui.border}`,
+                backgroundColor: ui.bgInput,
+                color: ui.textPrimary,
               }}
             />
 
@@ -237,25 +273,27 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
                   required
                   style={{
                     flex: 1,
+                    minWidth: 0,
                     padding: '11px 12px',
                     borderRadius: '8px',
-                    border: '1px solid #334155',
-                    backgroundColor: '#0f172a',
-                    color: '#f8fafc',
+                    border: `1px solid ${ui.border}`,
+                    backgroundColor: ui.bgInput,
+                    color: ui.textPrimary,
                   }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   style={{
-                    padding: '0 13px',
+                    padding: '0 12px',
                     borderRadius: '8px',
-                    border: '1px solid #334155',
-                    backgroundColor: '#1e293b',
-                    color: '#38bdf8',
+                    border: `1px solid ${ui.border}`,
+                    backgroundColor: ui.bgElevated,
+                    color: ui.accent,
                     fontWeight: 600,
                     fontSize: '0.82rem',
                     cursor: 'pointer',
+                    flexShrink: 0,
                   }}
                 >
                   {showPassword ? 'Hide' : 'Show'}
@@ -269,7 +307,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
                       display: 'flex',
                       justifyContent: 'space-between',
                       fontSize: '0.75rem',
-                      color: '#94a3b8',
+                      color: ui.textMuted,
                       marginBottom: '3px',
                     }}
                   >
@@ -280,7 +318,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
                     style={{
                       height: '5px',
                       borderRadius: '999px',
-                      backgroundColor: '#1e293b',
+                      backgroundColor: ui.bgElevated,
                       overflow: 'hidden',
                     }}
                   >
@@ -297,7 +335,13 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               )}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                gap: '10px',
+              }}
+            >
               <input
                 type="text"
                 placeholder="Job Role (e.g. Developer)"
@@ -305,11 +349,12 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
                 onChange={(e) => setRole(e.target.value)}
                 required
                 style={{
+                  width: '100%',
                   padding: '11px 12px',
                   borderRadius: '8px',
-                  border: '1px solid #334155',
-                  backgroundColor: '#0f172a',
-                  color: '#f8fafc',
+                  border: `1px solid ${ui.border}`,
+                  backgroundColor: ui.bgInput,
+                  color: ui.textPrimary,
                 }}
               />
 
@@ -320,11 +365,12 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
                 onChange={(e) => setDepartment(e.target.value)}
                 required
                 style={{
+                  width: '100%',
                   padding: '11px 12px',
                   borderRadius: '8px',
-                  border: '1px solid #334155',
-                  backgroundColor: '#0f172a',
-                  color: '#f8fafc',
+                  border: `1px solid ${ui.border}`,
+                  backgroundColor: ui.bgInput,
+                  color: ui.textPrimary,
                 }}
               />
             </div>
@@ -336,11 +382,12 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               onChange={(e) => setSalary(e.target.value)}
               min="1"
               style={{
+                width: '100%',
                 padding: '11px 12px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                backgroundColor: '#0f172a',
-                color: '#f8fafc',
+                border: `1px solid ${ui.border}`,
+                backgroundColor: ui.bgInput,
+                color: ui.textPrimary,
               }}
             />
 
@@ -348,12 +395,14 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               type="submit"
               disabled={submitting}
               style={{
-                padding: '11px 16px',
+                width: '100%',
+                padding: '12px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: '#16a34a',
-                color: '#fff',
+                backgroundColor: ui.successBg,
+                color: '#ffffff',
                 fontWeight: 600,
+                fontSize: '0.95rem',
                 cursor: submitting ? 'not-allowed' : 'pointer',
                 marginTop: '4px',
               }}
@@ -372,11 +421,12 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
               required
               style={{
+                width: '100%',
                 padding: '12px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                backgroundColor: '#0f172a',
-                color: '#f8fafc',
+                border: `1px solid ${ui.border}`,
+                backgroundColor: ui.bgInput,
+                color: ui.textPrimary,
                 fontSize: '1.1rem',
                 letterSpacing: '0.25em',
                 textAlign: 'center',
@@ -390,7 +440,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 fontSize: '0.8rem',
-                color: '#94a3b8',
+                color: ui.textMuted,
               }}
             >
               <span>Expires in: {secondsLeft}s</span>
@@ -401,7 +451,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#38bdf8',
+                  color: ui.accent,
                   fontWeight: 600,
                   cursor: 'pointer',
                   padding: 0,
@@ -415,12 +465,14 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               type="submit"
               disabled={submitting || otp.length < 6}
               style={{
-                padding: '11px 16px',
+                width: '100%',
+                padding: '12px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: '#16a34a',
-                color: '#fff',
+                backgroundColor: ui.successBg,
+                color: '#ffffff',
                 fontWeight: 600,
+                fontSize: '0.95rem',
                 cursor: submitting ? 'not-allowed' : 'pointer',
               }}
             >
@@ -433,7 +485,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#94a3b8',
+                color: ui.textMuted,
                 fontSize: '0.82rem',
                 cursor: 'pointer',
               }}
@@ -447,7 +499,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
           style={{
             margin: '16px 0 0',
             fontSize: '0.85rem',
-            color: '#94a3b8',
+            color: ui.textMuted,
             textAlign: 'center',
           }}
         >
@@ -458,7 +510,7 @@ function RegisterPage({ onRegisterSuccess, onGoLogin, onGoHome }) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#38bdf8',
+              color: ui.accent,
               fontWeight: 600,
               cursor: 'pointer',
               padding: 0,
